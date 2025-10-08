@@ -1,0 +1,65 @@
+gyoza.html
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>餃子予約フォーム</title>
+</head>
+<body>
+  <h1>餃子予約フォーム🥟</h1>
+
+  <form id="reserveForm">
+    <label>名前：<input type="text" id="name" required></label><br>
+    <label>個数：<input type="number" id="count" required></label><br>
+    <button type="submit">予約する</button>
+  </form>
+
+  <div id="qrArea" style="margin-top:20px;"></div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVs4096TE1ZI9omcGT-gtz2xfCBvl3v3g",
+      authDomain: "gyoza-f1010.firebaseapp.com",
+      projectId: "gyoza-f1010",
+      storageBucket: "gyoza-f1010.firebasestorage.app",
+      messagingSenderId: "29384397763",
+      appId: "1:29384397763:web:86f04290068e530a6a6376",
+      measurementId: "G-FJGTFKN373"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    import QRCode from "https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js";
+
+    const form = document.getElementById("reserveForm");
+    const qrArea = document.getElementById("qrArea");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const count = document.getElementById("count").value;
+
+      try {
+        const docRef = await addDoc(collection(db, "reservations"), {
+          name: name,
+          count: count,
+          createdAt: new Date(),
+        });
+
+        const qrData = `id=${docRef.id}&name=${name}&count=${count}`;
+        qrArea.innerHTML = `<p>このQRを受付で見せてね👇</p><canvas id="qr"></canvas>`;
+        QRCode.toCanvas(document.getElementById("qr"), qrData, { width: 200 });
+      } catch (e) {
+        alert("エラーが発生しました😢");
+        console.error(e);
+      }
+    });
+  </script>
+</body>
+</html>
